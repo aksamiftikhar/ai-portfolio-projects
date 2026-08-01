@@ -1,0 +1,79 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, HttpUrl, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class AppSettings(BaseSettings):
+    """Configuration loaded from environment variables or a local .env file."""
+
+    app_name: str = "AI Portfolio Platform"
+
+    environment: Literal[
+        "development",
+        "test",
+        "production",
+    ] = "development"
+
+    debug: bool = False
+
+    log_level: Literal[
+        "DEBUG",
+        "INFO",
+        "WARNING",
+        "ERROR",
+        "CRITICAL",
+    ] = "INFO"
+
+    request_timeout_seconds: float = Field(
+        default=10.0,
+        gt=0,
+        le=60,
+    )
+
+    external_api_base_url: HttpUrl = (
+        "https://jsonplaceholder.typicode.com"
+    )
+
+    external_api_token: SecretStr | None = None
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_prefix="APP_",
+        case_sensitive=False,
+        env_ignore_empty=True,
+        extra="ignore",
+    )
+
+    def safe_summary(self) -> dict[str, object]:
+        """
+        Return only information that is safe to display or log.
+
+        The actual API token is deliberately excluded.
+        """
+        return {
+            "app_name": self.app_name,
+            "environment": self.environment,
+            "debug": self.debug,
+            "log_level": self.log_level,
+            "request_timeout_seconds": self.request_timeout_seconds,
+            "external_api_base_url": str(
+                self.external_api_base_url
+            ),
+            "external_api_token_configured": (
+                self.external_api_token is not None
+            ),
+        }
+
+
+@lru_cache
+def get_settings() -> AppSettings:
+    """
+    Create the settings object once and reuse it.
+
+    A long-running application should not repeatedly read and
+    validate its configuration.
+    """
+    return AppSettings()
