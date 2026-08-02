@@ -39,3 +39,5 @@ Common types:
 - `test`: tests
 - `refactor`: code restructuring
 - `chore`: maintenance work
+
+Temporary sentence for revert practice.
