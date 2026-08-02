@@ -23,3 +23,19 @@ git log --oneline --decorate --graph --all
 
 
 
+```
+
+## Commit message structure
+
+```text
+<type>: <short description>
+```
+
+Common types:
+
+- `feat`: new functionality
+- `fix`: bug correction
+- `docs`: documentation
+- `test`: tests
+- `refactor`: code restructuring
+- `chore`: maintenance work
