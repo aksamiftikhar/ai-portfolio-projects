@@ -1,20 +1,29 @@
-from packages.modules.platform_status import get_platform_status
+from packages.core.config import AppSettings
+from packages.modules.platform_status import PlatformStatusService
 
 
-def test_platform_status_returns_safe_application_information() -> None:
-    result = get_platform_status()
+def test_health_status_reports_healthy() -> None:
+    settings = AppSettings()
+    service = PlatformStatusService(settings=settings)
 
-    assert result["status"] == "ok"
-    assert isinstance(result["application"], str)
-    assert result["application"]
+    result = service.get_health_status()
 
-    assert result["environment"] in {
-        "development",
-        "test",
-        "production",
+    assert result == {"status": "healthy"}
+
+
+def test_application_info_uses_injected_settings() -> None:
+    settings = AppSettings(
+        app_name="Test Portfolio Platform",
+        environment="test",
+        debug=True,
+    )
+    service = PlatformStatusService(settings=settings)
+
+    result = service.get_application_info(version="9.8.7")
+
+    assert result == {
+        "name": "Test Portfolio Platform",
+        "environment": "test",
+        "debug": True,
+        "version": "9.8.7",
     }
-
-    assert isinstance(result["debug"], bool)
-
-    # Secrets must never be returned by this capability.
-    assert "external_api_token" not in result

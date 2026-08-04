@@ -1,5 +1,7 @@
-"""Platform status application capability."""
+"""Platform-status application services."""
 
-from packages.modules.platform_status.service import get_platform_status
+from packages.modules.platform_status.service import (
+    PlatformStatusService,
+)
 
-__all__ = ["get_platform_status"]
+__all__ = ["PlatformStatusService"]

@@ -1,10 +1,9 @@
 """FastAPI entry point for the AI Portfolio Platform."""
 
-from typing import Any
-
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
+from apps.api.dependencies import PlatformStatusServiceDependency
 from apps.api.error_handlers import request_validation_error_handler
 from apps.api.schemas.errors import ValidationErrorResponse
 from apps.api.schemas.text import (
@@ -33,9 +32,11 @@ app.add_exception_handler(
     tags=["system"],
     summary="Check application health",
 )
-def health_check() -> dict[str, str]:
+def health_check(
+    service: PlatformStatusServiceDependency,
+) -> dict[str, str]:
     """Return the basic health status of the API."""
-    return {"status": "healthy"}
+    return service.get_health_status()
 
 
 @app.get(
@@ -43,14 +44,11 @@ def health_check() -> dict[str, str]:
     tags=["system"],
     summary="Get application information",
 )
-def application_info() -> dict[str, Any]:
+def application_info(
+    service: PlatformStatusServiceDependency,
+) -> dict[str, object]:
     """Return non-sensitive application metadata."""
-    return {
-        "name": settings.app_name,
-        "environment": settings.environment,
-        "debug": settings.debug,
-        "version": app.version,
-    }
+    return service.get_application_info(version=app.version)
 
 
 @app.post(
