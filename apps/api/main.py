@@ -3,7 +3,14 @@
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 
+from apps.api.error_handlers import request_validation_error_handler
+from apps.api.schemas.errors import ValidationErrorResponse
+from apps.api.schemas.text import (
+    TextInspectionRequest,
+    TextInspectionResponse,
+)
 from packages.core.config import get_settings
 
 
@@ -13,6 +20,11 @@ app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
     description="Backend API for the Applied AI Engineering portfolio.",
+)
+
+app.add_exception_handler(
+    RequestValidationError,
+    request_validation_error_handler,
 )
 
 
@@ -39,3 +51,29 @@ def application_info() -> dict[str, Any]:
         "debug": settings.debug,
         "version": app.version,
     }
+
+
+@app.post(
+    "/text/inspect",
+    response_model=TextInspectionResponse,
+    responses={
+        422: {
+            "model": ValidationErrorResponse,
+            "description": "Request validation failed",
+        }
+    },
+    tags=["text"],
+    summary="Inspect text",
+)
+def inspect_text(
+    request: TextInspectionRequest,
+) -> TextInspectionResponse:
+    """Calculate basic statistics for submitted text."""
+    word_count = len(request.text.split())
+
+    return TextInspectionResponse(
+        text=request.text,
+        character_count=len(request.text),
+        word_count=word_count,
+        within_word_limit=word_count <= request.max_words,
+    )
