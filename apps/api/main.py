@@ -3,14 +3,21 @@
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
+from apps.api.routes.files import router as files_router
+
 from apps.api.dependencies import PlatformStatusServiceDependency
-from apps.api.error_handlers import request_validation_error_handler
+
+from apps.api.error_handlers import request_validation_error_handler, file_too_large_handler, unsupported_file_type_handler
+from packages.modules.file_inspection.exceptions import FileTooLargeError, UnsupportedFileTypeError
 from apps.api.schemas.errors import ValidationErrorResponse
+
 from apps.api.schemas.text import (
     TextInspectionRequest,
     TextInspectionResponse,
 )
 from packages.core.config import get_settings
+
+
 
 
 settings = get_settings()
@@ -20,12 +27,22 @@ app = FastAPI(
     version="0.1.0",
     description="Backend API for the Applied AI Engineering portfolio.",
 )
+app.include_router(files_router)
 
 app.add_exception_handler(
     RequestValidationError,
     request_validation_error_handler,
 )
 
+app.add_exception_handler(
+    FileTooLargeError,
+    file_too_large_handler,
+)
+
+app.add_exception_handler(
+    UnsupportedFileTypeError,
+    unsupported_file_type_handler,
+)
 
 @app.get(
     "/health",
