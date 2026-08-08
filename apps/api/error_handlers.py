@@ -12,6 +12,10 @@ from apps.api.schemas.errors import (
     ValidationIssue,
 )
 
+from packages.modules.file_inspection.exceptions import (
+    FileTooLargeError,
+    UnsupportedFileTypeError,
+)
 
 def _format_field_location(location: tuple[Any, ...]) -> str:
     """Convert a Pydantic error location into a readable field path."""
@@ -44,4 +48,31 @@ async def request_validation_error_handler(
     return JSONResponse(
         status_code=422,
         content=response.model_dump(),
+    )
+
+async def file_too_large_handler(
+    request: Request,
+    exc: FileTooLargeError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=413,
+        content={
+            "code": "file_too_large",
+            "message": str(exc),
+            "details": None,
+        },
+    )
+
+
+async def unsupported_file_type_handler(
+    request: Request,
+    exc: UnsupportedFileTypeError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=415,
+        content={
+            "code": "unsupported_file_type",
+            "message": str(exc),
+            "details": None,
+        },
     )
