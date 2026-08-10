@@ -6,7 +6,7 @@ from fastapi import Depends
 
 from packages.core.config import AppSettings, get_settings
 from packages.modules.platform_status import PlatformStatusService
-
+from packages.modules.file_inspection.service import FileInspectionService
 
 SettingsDependency = Annotated[
     AppSettings,
@@ -24,4 +24,13 @@ def get_platform_status_service(
 PlatformStatusServiceDependency = Annotated[
     PlatformStatusService,
     Depends(get_platform_status_service),
+]
+
+def get_file_inspection_service() -> FileInspectionService:
+    return FileInspectionService()
+
+
+FileInspectionServiceDependency = Annotated[
+    FileInspectionService,
+    Depends(get_file_inspection_service),
 ]

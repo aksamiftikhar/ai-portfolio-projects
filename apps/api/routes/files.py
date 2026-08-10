@@ -2,20 +2,21 @@ import json
 
 from fastapi import APIRouter, Response, UploadFile
 
-from packages.modules.file_inspection.service import (
-    MAX_FILE_SIZE_BYTES,
-    FileInspectionService,
+from apps.api.dependencies import (
+    FileInspectionServiceDependency,
 )
+
+from packages.modules.file_inspection.service import MAX_FILE_SIZE_BYTES
 
 router = APIRouter(
     prefix="/files",
     tags=["files"],
 )
 
-service = FileInspectionService()
-
-
-async def _inspect_uploaded_file(file: UploadFile) -> dict[str, object]:
+async def _inspect_uploaded_file(
+    file: UploadFile,
+    service: FileInspectionServiceDependency,
+) -> dict[str, object]:
     content = await file.read(MAX_FILE_SIZE_BYTES + 1)
 
     return service.inspect(
@@ -24,15 +25,20 @@ async def _inspect_uploaded_file(file: UploadFile) -> dict[str, object]:
         content=content,
     )
 
-
 @router.post("/inspect")
-async def inspect_file(file: UploadFile) -> dict[str, object]:
-    return await _inspect_uploaded_file(file)
+async def inspect_file(
+    file: UploadFile,
+    service: FileInspectionServiceDependency,
+) -> dict[str, object]:
+    return await _inspect_uploaded_file(file, service)
 
 
 @router.post("/inspect/export")
-async def export_file_inspection(file: UploadFile) -> Response:
-    result = await _inspect_uploaded_file(file)
+async def export_file_inspection(
+    file: UploadFile,
+    service: FileInspectionServiceDependency,
+) -> Response:
+    result = await _inspect_uploaded_file(file, service)
 
     content = json.dumps(
         result,
@@ -48,3 +54,4 @@ async def export_file_inspection(file: UploadFile) -> Response:
             ),
         },
     )
+
