@@ -76,3 +76,29 @@ async def unsupported_file_type_handler(
             "details": None,
         },
     )
+    
+async def text_inspection_validation_error_handler(
+    request: Request,
+    exc: TextInsepectionValidationError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=400,
+        content={
+            "code": "text_inspection_validation_error",
+            "message": str(exc),
+            "details": None,
+        },
+    )
+
+async def text_inspection_summarization_error_handler(
+    request: Request,
+    exc: TextInspectionSummarizationError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=400,
+        content={
+            "code": "text_inspection_summarization_error",
+            "message": str(exc),
+            "details": None,
+        },
+    )

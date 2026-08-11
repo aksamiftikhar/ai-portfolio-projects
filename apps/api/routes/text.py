@@ -8,9 +8,8 @@ router = APIRouter(
     tags=["text"],
 )
 
-service = TextInspectionService()
 
-@router.post("/summarize", response_model=TextSummarizationResponse)
+@router.post("/summarize", tags=["summarize"], response_model=TextSummarizationResponse)
 async def summarize(request: TextSummarizationRequest, 
                     service: TextInspectionServiceDependency) -> TextSummarizationResponse:
     data = request.text

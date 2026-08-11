@@ -46,6 +46,16 @@ app.add_exception_handler(
     unsupported_file_type_handler,
 )
 
+app.add_exception_handler(
+    TextInsepectionValidationError,
+    text_inspection_validation_error_handler,
+)
+
+app.add_exception_handler(
+    TextInspectionSummarizationError,
+    text_inspection_summarization_error_handler,
+)
+
 @app.get(
     "/health",
     tags=["system"],
@@ -82,6 +92,7 @@ def application_info(
     tags=["text"],
     summary="Inspect text",
 )
+
 def inspect_text(
     request: TextInspectionRequest,
 ) -> TextInspectionResponse:
