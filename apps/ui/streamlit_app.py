@@ -1,20 +1,29 @@
 import streamlit as st
 
+from apps.ui.api_client import (
+    APIClientError,
+    APIRequestError,
+    PortfolioAPIClient,
+)
+from packages.core.config import get_settings
+
 
 @st.cache_resource
-def load_text_inspector():
-    return {
-        "name": "Local Text Inspector",
-        "version": "1.0",
-    }
+def get_api_client() -> PortfolioAPIClient:
+    """Create and reuse the backend API client."""
+    settings = get_settings()
 
+    return PortfolioAPIClient(
+        base_url=str(settings.portfolio_api_base_url),
+        timeout_seconds=settings.request_timeout_seconds,
+    )
 
 st.set_page_config(
     page_title="AI Portfolio Platform",
     page_icon="🤖",
 )
 
-text_inspector = load_text_inspector()
+api_client = get_api_client()
 
 if "successful_inspections" not in st.session_state:
     st.session_state.successful_inspections = 0
@@ -22,11 +31,6 @@ if "successful_inspections" not in st.session_state:
 
 st.title("AI Portfolio Platform")
 st.write("Streamlit interface for the AI Portfolio Platform.")
-
-st.caption(
-    f"Resource: {text_inspector['name']} "
-    f"v{text_inspector['version']}"
-)
 
 st.subheader("Text Inspection")
 
@@ -58,16 +62,36 @@ if submitted:
         st.error("Text must contain at most 5000 characters.")
 
     else:
-        word_count = len(cleaned_text.split())
+        try:
+            result = api_client.inspect_text(
+                text=cleaned_text,
+                max_words=int(max_words),
+            )
 
-        st.session_state.successful_inspections += 1
+        except APIRequestError as exc:
+            st.error(str(exc))
 
-        st.success("Text inspected successfully.")
+        except APIClientError as exc:
+            st.error(str(exc))
 
-        st.write(f"Characters: {len(cleaned_text)}")
-        st.write(f"Words: {word_count}")
-        st.write(f"Maximum words requested: {max_words}")
+        else:
+            st.session_state.successful_inspections += 1
 
+            st.success("Text inspected successfully.")
+
+            st.write(
+                f"Characters: {result.character_count}"
+            )
+            st.write(
+                f"Words: {result.word_count}"
+            )
+
+            if result.within_word_limit:
+                st.success("The text is within the requested word limit.")
+            else:
+                st.warning(
+                    "The text exceeds the requested word limit."
+                )
 
 st.metric(
     "Successful inspections",

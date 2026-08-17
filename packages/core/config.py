@@ -32,6 +32,8 @@ class AppSettings(BaseSettings):
         le=60,
     )
 
+    portfolio_api_base_url: HttpUrl = "http://127.0.0.1:8000"
+
     external_api_base_url: HttpUrl = (
         "https://jsonplaceholder.typicode.com"
     )
@@ -59,6 +61,9 @@ class AppSettings(BaseSettings):
             "debug": self.debug,
             "log_level": self.log_level,
             "request_timeout_seconds": self.request_timeout_seconds,
+            "portfolio_api_base_url": str(
+                self.portfolio_api_base_url
+            ),
             "external_api_base_url": str(
                 self.external_api_base_url
             ),
