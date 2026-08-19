@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
 from apps.api.routes.files import router as files_router
+from apps.api.routes.readiness import router as readiness_router
 
 from apps.api.dependencies import PlatformStatusServiceDependency
 
@@ -28,6 +29,7 @@ app = FastAPI(
     description="Backend API for the Applied AI Engineering portfolio.",
 )
 app.include_router(files_router)
+app.include_router(readiness_router)
 
 app.add_exception_handler(
     RequestValidationError,

@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_USER: portfolio_user
+      POSTGRES_PASSWORD: portfolio_password
+      POSTGRES_DB: portfolio
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - portfolio_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U portfolio_user -d portfolio"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+
+    environment:
+      APP_DATABASE_URL: >-
+        postgresql+psycopg://portfolio_user:portfolio_password@db:5432/portfolio
+
+    ports:
+      - "8000:8000"
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+
+    environment:
+      APP_PORTFOLIO_API_BASE_URL: http://api:8000
+
+    ports:
+      - "8501:8501"
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  portfolio_postgres_data:

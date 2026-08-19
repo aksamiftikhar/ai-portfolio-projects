@@ -40,6 +40,11 @@ class AppSettings(BaseSettings):
 
     external_api_token: SecretStr | None = None
 
+    database_url: str = (
+    "postgresql+psycopg://"
+    "portfolio_user:portfolio_password@localhost:5432/portfolio"
+    )
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

@@ -5,8 +5,10 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.141.1",
     "httpx>=0.28.1",
+    "psycopg[binary]>=3.3.4",
     "pydantic-settings>=2.14.2",
     "python-multipart>=0.0.32",
+    "sqlalchemy>=2.0.52",
     "streamlit>=1.61.1",
     "uvicorn[standard]>=0.52.1",
 ]
