@@ -45,6 +45,21 @@ class AppSettings(BaseSettings):
     "portfolio_user:portfolio_password@localhost:5432/portfolio"
     )
 
+    llm_provider: Literal["openai"] = "openai"
+
+    llm_model: str = Field(
+        default="gpt-5.6-luna",
+        min_length=1,
+    )
+
+    llm_max_output_tokens: int = Field(
+        default=300,
+        ge=1,
+        le=4096,
+    )
+
+    openai_api_key: SecretStr | None = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -74,6 +89,14 @@ class AppSettings(BaseSettings):
             ),
             "external_api_token_configured": (
                 self.external_api_token is not None
+            ),
+            "llm_provider": self.llm_provider,
+            "llm_model": self.llm_model,
+            "llm_max_output_tokens": (
+                self.llm_max_output_tokens
+            ),
+            "openai_api_key_configured": (
+                self.openai_api_key is not None
             ),
         }
 
