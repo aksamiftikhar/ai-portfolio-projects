@@ -99,3 +99,70 @@ def test_openai_provider_satisfies_provider_protocol() -> None:
     )
 
     assert isinstance(provider, LLMProvider)
+def test_provider_omits_absent_instructions() -> None:
+    api_response = SimpleNamespace(
+        output_text="Generated text",
+        model="resolved-test-model",
+        usage=SimpleNamespace(
+            input_tokens=5,
+            output_tokens=3,
+            total_tokens=8,
+        ),
+        _request_id=None,
+    )
+
+    create = AsyncMock(return_value=api_response)
+    mock_client = SimpleNamespace(
+        responses=SimpleNamespace(create=create),
+    )
+
+    settings = AppSettings(
+        _env_file=None,
+        llm_model="requested-test-model",
+        llm_max_output_tokens=80,
+    )
+
+    provider = OpenAIProvider(
+        settings,
+        client=mock_client,  # type: ignore[arg-type]
+    )
+
+    async def run_case():
+        return await provider.generate(
+            LLMRequest(input_text="Generate a title.")
+        )
+
+    asyncio.run(run_case())
+
+    create.assert_awaited_once_with(
+        model="requested-test-model",
+        input="Generate a title.",
+        max_output_tokens=80,
+    )
+
+
+def test_provider_rejects_response_without_usage() -> None:
+    api_response = SimpleNamespace(
+        usage=None,
+    )
+
+    create = AsyncMock(return_value=api_response)
+    mock_client = SimpleNamespace(
+        responses=SimpleNamespace(create=create),
+    )
+
+    provider = OpenAIProvider(
+        AppSettings(_env_file=None),
+        client=mock_client,  # type: ignore[arg-type]
+    )
+
+    async def run_case():
+        return await provider.generate(
+            LLMRequest(input_text="Generate a title.")
+        )
+
+    with pytest.raises(
+        RuntimeError,
+        match="did not include token usage",
+    ):
+        asyncio.run(run_case())

@@ -41,14 +41,14 @@ class AppSettings(BaseSettings):
     external_api_token: SecretStr | None = None
 
     database_url: str = (
-    "postgresql+psycopg://"
-    "portfolio_user:portfolio_password@localhost:5432/portfolio"
+        "postgresql+psycopg://"
+        "portfolio_user:portfolio_password@localhost:5432/portfolio"
     )
 
-    llm_provider: Literal["openai"] = "openai"
+    llm_provider: Literal["openai", "gemini"] = "gemini"
 
     llm_model: str = Field(
-        default="gpt-5.6-luna",
+        default="gemini-3.6-flash",
         min_length=1,
     )
 
@@ -58,6 +58,7 @@ class AppSettings(BaseSettings):
         le=4096,
     )
 
+    gemini_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
 
     model_config = SettingsConfigDict(
@@ -97,6 +98,9 @@ class AppSettings(BaseSettings):
             ),
             "openai_api_key_configured": (
                 self.openai_api_key is not None
+            ),
+            "gemini_api_key_configured": (
+                self.gemini_api_key is not None
             ),
         }
 
