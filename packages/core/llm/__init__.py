@@ -1,3 +1,5 @@
+from packages.core.llm.prompts import PromptTemplate
+
 from packages.core.llm.contracts import (
     LLMRequest,
     LLMResponse,
@@ -10,4 +12,5 @@ __all__ = [
     "LLMRequest",
     "LLMResponse",
     "TokenUsage",
+    "PromptTemplate",
 ]

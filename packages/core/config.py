@@ -53,7 +53,7 @@ class AppSettings(BaseSettings):
     )
 
     llm_max_output_tokens: int = Field(
-        default=300,
+        default=1024,
         ge=1,
         le=4096,
     )

@@ -56,6 +56,15 @@ class GeminiProvider:
                 request.instructions
             )
 
+        if request.response_schema is not None:
+            request_options["response_format"] = {
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": (
+                    request.response_schema.model_json_schema()
+                ),
+            }
+
         started_at = perf_counter()
 
         interaction = await asyncio.wait_for(
@@ -66,6 +75,28 @@ class GeminiProvider:
         )
 
         latency_seconds = perf_counter() - started_at
+
+        interaction_status = getattr(
+            interaction,
+            "status",
+            None,
+        )
+
+        if interaction_status != "completed":
+            interaction_usage = getattr(
+                interaction,
+                "usage",
+                None,
+            )
+
+            raise RuntimeError(
+                "Gemini interaction did not complete "
+                f"(status={interaction_status!r}, "
+                "output_tokens="
+                f"{getattr(interaction_usage, 'total_output_tokens', None)!r}, "
+                "thought_tokens="
+                f"{getattr(interaction_usage, 'total_thought_tokens', None)!r})"
+            )
 
         if interaction.usage is None:
             raise RuntimeError(
@@ -82,23 +113,28 @@ class GeminiProvider:
             raise RuntimeError(
                 "Gemini interaction did not include text output"
             )
-            
+
+        if request.response_schema is not None:
+            request.response_schema.model_validate_json(
+                output_text
+            )
+
         return LLMResponse(
-        text=output_text,
-        provider="gemini",
-        model=(
-            getattr(interaction, "model", None)
-            or self._settings.llm_model
-        ),
-        usage=TokenUsage(
-            input_tokens=(
-                interaction.usage.total_input_tokens
+            text=output_text,
+            provider="gemini",
+            model=(
+                getattr(interaction, "model", None)
+                or self._settings.llm_model
             ),
-            output_tokens=(
-                interaction.usage.total_output_tokens
+            usage=TokenUsage(
+                input_tokens=(
+                    interaction.usage.total_input_tokens
+                ),
+                output_tokens=(
+                    interaction.usage.total_output_tokens
+                ),
+                total_tokens=interaction.usage.total_tokens,
             ),
-            total_tokens=interaction.usage.total_tokens,
-        ),
-        latency_seconds=latency_seconds,
-        request_id=getattr(interaction, "id", None),
-    )
+            latency_seconds=latency_seconds,
+            request_id=getattr(interaction, "id", None),
+        )

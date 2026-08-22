@@ -1,3 +1,4 @@
+from pydantic import BaseModel
 from dataclasses import dataclass
 
 
@@ -7,11 +8,23 @@ class LLMRequest:
 
     input_text: str
     instructions: str | None = None
+    response_schema: type[BaseModel] | None = None
 
     def __post_init__(self) -> None:
         if not self.input_text.strip():
             raise ValueError("input_text must not be blank")
 
+        if self.response_schema is not None:
+            is_pydantic_model = (
+                isinstance(self.response_schema, type)
+                and issubclass(self.response_schema, BaseModel)
+            )
+
+            if not is_pydantic_model:
+                raise TypeError(
+                    "response_schema must be a Pydantic "
+                    "BaseModel subclass"
+                )
 
 @dataclass(frozen=True, slots=True)
 class TokenUsage:

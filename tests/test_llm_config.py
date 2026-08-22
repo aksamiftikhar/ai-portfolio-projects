@@ -9,7 +9,7 @@ def test_llm_settings_have_safe_defaults() -> None:
 
     assert settings.llm_provider == "gemini"
     assert settings.llm_model == "gemini-3.6-flash"
-    assert settings.llm_max_output_tokens == 300
+    assert settings.llm_max_output_tokens == 1024
     assert settings.gemini_api_key is None
     assert settings.openai_api_key is None
 
@@ -21,7 +21,7 @@ def test_llm_settings_load_from_environment(
     monkeypatch.setenv("APP_LLM_MODEL", "test-model")
     monkeypatch.setenv(
         "APP_LLM_MAX_OUTPUT_TOKENS",
-        "512",
+        "1024",
     )
     monkeypatch.setenv(
         "APP_GEMINI_API_KEY",
@@ -36,7 +36,7 @@ def test_llm_settings_load_from_environment(
 
     assert settings.llm_provider == "openai"
     assert settings.llm_model == "test-model"
-    assert settings.llm_max_output_tokens == 512
+    assert settings.llm_max_output_tokens == 1024
 
     assert settings.gemini_api_key is not None
     assert (
