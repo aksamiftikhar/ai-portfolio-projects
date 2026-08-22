@@ -84,21 +84,21 @@ class GeminiProvider:
             )
             
         return LLMResponse(
-            text=output_text,
-            provider="gemini",
-            model=(
-                getattr(interaction, "model", None)
-                or self._settings.llm_model
+        text=output_text,
+        provider="gemini",
+        model=(
+            getattr(interaction, "model", None)
+            or self._settings.llm_model
+        ),
+        usage=TokenUsage(
+            input_tokens=(
+                interaction.usage.total_input_tokens
             ),
-            usage=TokenUsage(
-                input_tokens=(
-                    interaction.usage.total_input_tokens
-                ),
-                output_tokens=(
-                    interaction.usage.total_output_tokens
-                ),
-                total_tokens=interaction.usage.total_tokens,
+            output_tokens=(
+                interaction.usage.total_output_tokens
             ),
-            latency_seconds=latency_seconds,
-            request_id=getattr(interaction, "id", None),
-        )
+            total_tokens=interaction.usage.total_tokens,
+        ),
+        latency_seconds=latency_seconds,
+        request_id=getattr(interaction, "id", None),
+    )
